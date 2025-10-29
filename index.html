@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Project Alpha PRO – Hypertrophy System</title>
+  <meta name="description" content="Project Alpha PRO – Scheda 4 giorni con tabella pulita, note tecniche + personali, progressione 15 settimane.">
+  <!-- React 18 + Babel -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0c0f; --panel: #14161a; --muted:#9aa0a6; --text:#e8eaed;
+      --accent:#7aa2ff; --border:#262a31; --input:#1a1d23; --ok:#b0f2c2; --warn:#ffd86b;
+      --red:#ef4444; --blue:#3b82f6; --yellow:#f59e0b; --green:#10b981;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+    a{color:var(--accent)}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    .hero{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+    .title{font-size:22px;font-weight:800;letter-spacing:.3px}
+    .subtitle{color:var(--muted);font-size:14px}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:16px}
+    .card.h{padding:14px 16px}
+    .card .hd{padding:12px 16px;border-bottom:1px solid var(--border);font-weight:700}
+    .card .bd{padding:12px 16px}
+    .btn{background:var(--accent);color:#0b0c0f;border:none;padding:9px 12px;border-radius:12px;font-weight:700;cursor:pointer}
+    .btn.secondary{background:transparent;color:var(--text);border:1px solid var(--border)}
+    .btn.ghost{background:transparent;color:var(--muted)}
+    .btn.danger{background:#ff6b6b;color:#0b0c0f}
+    .select,.input,.textarea{width:100%;background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+    .textarea{min-height:70px}
+    .tabs{display:inline-flex;background:var(--input);border:1px solid var(--border);border-radius:12px;padding:4px}
+    .tab{padding:8px 12px;cursor:pointer;border-radius:8px;color:var(--muted)}
+    .tab.active{background:var(--panel);color:var(--text);border:1px solid var(--border)}
+    .table-head,.table-row{display:grid;grid-template-columns: 2.6fr .8fr .8fr .9fr .8fr; gap:10px; align-items:center}
+    .table-head{font-size:12px;color:var(--muted);margin-bottom:6px}
+    .table-row{padding:8px 0;border-top:1px solid var(--border)}
+    .pill{border:1px solid var(--border);border-radius:999px;padding:3px 8px;font-size:12px;color:var(--muted)}
+    .badge{font-size:12px;border-radius:999px;padding:4px 8px;border:1px solid var(--border)}
+    .badge.red{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.3);}
+    .badge.blue{background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.3);}
+    .badge.yellow{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.3);}
+    .badge.green{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.3);}
+    .note-fixed{background:#0f131a;border:1px dashed var(--border);border-radius:10px;padding:10px 12px;color:var(--muted);font-size:13px}
+    .note-user{background:#0f1216;border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+    .weeks{display:grid;grid-template-columns: repeat(5, 1fr); gap:8px}
+    .weeks .wk{display:flex;flex-direction:column;gap:6px}
+    .wk label{font-size:12px;color:var(--muted)}
+    .footer{color:var(--muted);font-size:12px;margin-top:26px;text-align:center}
+    @media (max-width: 780px){
+      .table-head,.table-row{grid-template-columns: 2fr .8fr .8fr .9fr .8fr}
+      .hero{flex-direction:column;align-items:flex-start}
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useMemo,useEffect} = React;
+
+const DEFAULT_PLAN = {
+  meta:{
+    nome:"Project Alpha PRO – Hypertrophy System",
+    split:"D1 Push (Petto) • D2 Pull (Schiena) • D3 Petto/Spalle Lat • D4 Schiena/Gambe",
+    note:"Layout pulito: Esercizio | Serie | Reps | Recupero | Tempo. Note tecniche + note personali. Progressione su 15 settimane."
+  },
+  giorni:{
+    "Giorno 1 – PUSH (Petto)": [
+      { esercizio:"Panca piana al multipower", serie:4, reps:"8–10", recupero:"90s", tempo:"3–1–1–1", fixedNote:"Scapole addotte/deprese, piedi saldi; bilanciere sfiora sterno; gomiti ~45°.", userNote:"" },
+      { esercizio:"Panca inclinata 45° al multipower", serie:4, reps:"8–10", recupero:"90s", tempo:"3–1–1–1", fixedNote:"Inclinazione 30–45°; traiettoria verso clavicole, polsi in linea coi gomiti.", userNote:"" },
+      { esercizio:"Croci ai cavi bassi", serie:3, reps:"12–15", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Cavi sotto la linea dei fianchi → chiudi verso sterno; gomiti morbidi.", userNote:"" },
+      { esercizio:"Chest press macchina", serie:3, reps:"10–12", recupero:"75s", tempo:"2–1–1–1", fixedNote:"Sedile regolato per spinta orizzontale a livello sterno.", userNote:"" },
+      { esercizio:"Pec deck", serie:3, reps:"12–15", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Scapole stabili; ferma 1s in chiusura senza incastrare spalle.", userNote:"" },
+      { esercizio:"Shoulder press macchina", serie:3, reps:"8–10", recupero:"90s", tempo:"2–0–1–1", fixedNote:"Avambracci verticali; sedile per ROM completo senza iperestensione.", userNote:"" },
+      { esercizio:"Alzate laterali ai cavi", serie:3, reps:"12–15", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Polso neutro, spalle basse; trai la mano verso il muro laterale.", userNote:"" },
+      { esercizio:"Pushdown cavo (corda)", serie:3, reps:"10–12", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Gomiti fissi ai fianchi; apri la corda in basso, 1s di isometria.", userNote:"" },
+      { esercizio:"French press EZ su panca", serie:3, reps:"10–12", recupero:"75s", tempo:"3–1–1–1", fixedNote:"Gomiti stretti verso l'alto; discesa dietro la testa controllata.", userNote:"" },
+      { esercizio:"Cavi tricipiti sopra testa", serie:2, reps:"12–15", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Spalle stabili; pensa a estendere il gomito non alzare le braccia.", userNote:"" }
+    ],
+    "Giorno 2 – PULL (Schiena)": [
+      { esercizio:"Lat machine avanti", serie:4, reps:"8–10", recupero:"90s", tempo:"2–1–1–1", fixedNote:"Petto alto, spalle depresse; tira al petto senza oscillare.", userNote:"" },
+      { esercizio:"Pulley basso (rematore seduto)", serie:4, reps:"8–10", recupero:"90s", tempo:"2–1–1–1", fixedNote:"Traiettoria verso ombelico; scapole in sequenza: dep, add, dep.", userNote:"" },
+      { esercizio:"Rematore macchina convergente", serie:3, reps:"8–10", recupero:"90s", tempo:"2–1–1–1", fixedNote:"Presa neutra; gomiti vicino al busto; fermo 1s in picco.", userNote:"" },
+      { esercizio:"Pulldown presa stretta", serie:3, reps:"10–12", recupero:"75s", tempo:"2–1–1–1", fixedNote:"Mantieni schiena appena inclinata; non superare mento in alto.", userNote:"" },
+      { esercizio:"Reverse fly ai cavi", serie:3, reps:"12–15", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Gomiti larghi; non pinzare troppo le scapole.", userNote:"" },
+      { esercizio:"Curl bilanciere EZ", serie:3, reps:"8–10", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Gomiti fermi; evita slanci; supinazione completa.", userNote:"" },
+      { esercizio:"Curl ai cavi con barra", serie:3, reps:"10–12", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Spalle giù; polsi dritti; ROM completo.", userNote:"" },
+      { esercizio:"Hammer curl ai manubri", serie:3, reps:"10–12", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Polso neutro; pensa a tirare con brachiale.", userNote:"" },
+      { esercizio:"Scrollate ai manubri", serie:2, reps:"12–15", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Eleva solo scapole; collo neutro.", userNote:"" },
+      { esercizio:"Iperestensioni al banco 45° (macchina)", serie:2, reps:"12–15", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Controllo lombare; ROM corto in isometria dorsale.", userNote:"" }
+    ],
+    "Giorno 3 – Petto (variante) / Spalle laterali": [
+      { esercizio:"Panca piana manubri", serie:4, reps:"8–10", recupero:"90s", tempo:"3–1–1–1", fixedNote:"Scapole addotte; traiettoria a mezzaluna; niente tocco manubri in alto.", userNote:"" },
+      { esercizio:"Panca 30° manubri", serie:3, reps:"8–10", recupero:"90s", tempo:"3–1–1–1", fixedNote:"Inclinazione 15–30°; non perdere adduczione scapolare.", userNote:"" },
+      { esercizio:"Croci ai cavi alti", serie:3, reps:"12–15", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Cavi più alti delle spalle; chiudi a cucchiaio.", userNote:"" },
+      { esercizio:"Chest press inclinata", serie:3, reps:"10–12", recupero:"75s", tempo:"2–1–1–1", fixedNote:"Regola sedile: spinte verso parte alta del petto.", userNote:"" },
+      { esercizio:"Pullover ai cavi", serie:3, reps:"12–15", recupero:"60s", tempo:"3–0–1–1", fixedNote:"Braccia semitese; pensa a spingere il torace verso l'alto.", userNote:"" },
+      { esercizio:"Alzate laterali macchina", serie:3, reps:"12–15", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Cintura allineata con epicondilo; ROM controllato.", userNote:"" },
+      { esercizio:"Alzate laterali manubri seduto", serie:3, reps:"12–15", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Micro intrarotazione; spalle basse.", userNote:"" },
+      { esercizio:"Face pull ai cavi", serie:3, reps:"12–15", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Tira a altezza occhi; extrarotazione finale controllata.", userNote:"" },
+      { esercizio:"Cavi chest squeeze (isometria)", serie:2, reps:"30–40s", recupero:"45s", tempo:"isometria", fixedNote:"Spingi i palmi insieme davanti allo sterno.", userNote:"" },
+      { esercizio:"Tricipiti macchina dip assistita", serie:2, reps:"10–12", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Solo macchina guidata; spalle giù.", userNote:"" }
+    ],
+    "Giorno 4 – Schiena (var.) / Gambe (guided)": [
+      { esercizio:"Rematore T-bar macchina", serie:4, reps:"8–10", recupero:"90s", tempo:"2–1–1–1", fixedNote:"Petto appoggiato; tira con gomiti; fermo 1s.", userNote:"" },
+      { esercizio:"Lat machine presa neutra stretta", serie:3, reps:"10–12", recupero:"90s", tempo:"2–1–1–1", fixedNote:"Traccia al petto; evita trazioni dietro la nuca.", userNote:"" },
+      { esercizio:"Leg press orizzontale", serie:4, reps:"10–12", recupero:"90s", tempo:"2–0–1–1", fixedNote:"Piedi larghezza spalle; non bloccare ginocchia.", userNote:"" },
+      { esercizio:"Squat al multipower (guidato)", serie:3, reps:"8–10", recupero:"120s", tempo:"3–1–1–1", fixedNote:"Piedi leggermente extra-ruotati; core teso; ROM controllato.", userNote:"" },
+      { esercizio:"Leg extension", serie:3, reps:"12–15", recupero:"60s", tempo:"2–1–1–1", fixedNote:"Fermo 1s in picco; non iperestendere.", userNote:"" },
+      { esercizio:"Leg curl sdraiato", serie:3, reps:"12–15", recupero:"60s", tempo:"3–1–1–1", fixedNote:"Anche ferme; fase eccentrica lenta.", userNote:"" },
+      { esercizio:"Hip thrust macchina", serie:3, reps:"8–10", recupero:"90s", tempo:"2–1–1–1", fixedNote:"Bacino in retroversione in alto; fermo 1s.", userNote:"" },
+      { esercizio:"Calf raise macchina", serie:4, reps:"12–15", recupero:"45–60s", tempo:"2–1–1–2", fixedNote:"Pausa 1s in massimo accorciamento.", userNote:"" },
+      { esercizio:"Abductor machine", serie:2, reps:"12–15", recupero:"45–60s", tempo:"2–1–1–1", fixedNote:"Controllo continuo; niente rimbalzi.", userNote:"" },
+      { esercizio:"Back extension macchina", serie:2, reps:"12–15", recupero:"60s", tempo:"2–1–1–1", fixedNote:"ROM corto; evita iperestensione lombare.", userNote:"" }
+    ]
+  }
+};
+
+function useLocalStorage(key, initialValue){
+  const [v,setV] = React.useState(()=>{
+    try{ const t = localStorage.getItem(key); return t? JSON.parse(t):initialValue;}catch(e){return initialValue;}
+  });
+  React.useEffect(()=>{ try{ localStorage.setItem(key, JSON.stringify(v)); }catch(e){} },[key,v]);
+  return [v,setV];
+}
+
+function App(){
+  const [plan,setPlan] = useLocalStorage("papro-plan", DEFAULT_PLAN);
+  const days = Object.keys(plan.giorni);
+  const [day,setDay] = useState(days[0]);
+  const [tab,setTab] = useState("lista");
+  const [search,setSearch] = useState("");
+
+  const colorBadge = (d)=> d.includes("Giorno 1")?"red": d.includes("Giorno 2")?"blue": d.includes("Giorno 3")?"yellow":"green";
+
+  const list = useMemo(()=>{
+    if(!search) return plan.giorni[day];
+    return plan.giorni[day].filter(ex => (ex.esercizio + " " + (ex.fixedNote||"") + " " + (ex.userNote||"")).toLowerCase().includes(search.toLowerCase()));
+  },[plan,day,search]);
+
+  function updateExercise(idx, field, value){
+    const p={...plan}; p.giorni[day] = p.giorni[day].map((ex,i)=> i===idx? {...ex,[field]:value}:ex); setPlan(p);
+  }
+  function addExercise(){
+    const p={...plan}; p.giorni[day] = [...p.giorni[day], {esercizio:"Nuovo esercizio", serie:3, reps:"10–12", recupero:"60–90s", tempo:"2–1–1–1", fixedNote:"Inserisci linee guida tecniche", userNote:""}]; setPlan(p);
+  }
+  function removeExercise(idx){
+    const p={...plan}; p.giorni[day] = p.giorni[day].filter((_,i)=>i!==idx); setPlan(p);
+  }
+  function resetDay(){
+    const p={...plan}; p.giorni[day] = []; setPlan(p);
+  }
+  function duplicateDay(){
+    const p={...plan}; const name = prompt("Nome del nuovo giorno (es. Giorno X – Copia):", day+" – copia");
+    if(!name) return;
+    p.giorni[name] = JSON.parse(JSON.stringify(p.giorni[day]));
+    setPlan(p);
+  }
+  function exportCSV(){
+    const rows=[]; rows.push(["Giorno","Esercizio","Serie","Reps","Recupero","Tempo","Note Tecniche","Note Personali"].join(","));
+    Object.entries(plan.giorni).forEach(([g,arr])=>{
+      arr.forEach(ex=>{
+        rows.push([g,ex.esercizio,ex.serie,`"${ex.reps}"`,`"${ex.recupero}"`,`"${ex.tempo||""}"`,`"${(ex.fixedNote||"").replaceAll('"',"'")}"`,`"${(ex.userNote||"").replaceAll('"',"'")}"`].join(","));
+      });
+    });
+    const blob = new Blob([rows.join("\n")],{type:"text/csv;charset=utf-8;"});
+    const url = URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="project_alpha_pro.csv"; a.click(); URL.revokeObjectURL(url);
+  }
+
+  return (<div className="wrap">
+    <div className="hero">
+      <div>
+        <div className="title">🏴 Project Alpha PRO – Hypertrophy System</div>
+        <div className="subtitle">{plan.meta.split}</div>
+      </div>
+      <div className="row">
+        <button className="btn" onClick={exportCSV}>Esporta CSV</button>
+        <button className="btn secondary" onClick={duplicateDay}>Duplica giorno</button>
+        <button className="btn ghost" onClick={resetDay}>Svuota giorno</button>
+      </div>
+    </div>
+
+    <div className="row" style={{marginTop:14}}>
+      <div className="card h" style={{minWidth:260, flex:1}}>
+        <div className="row" style={{justifyContent:"space-between"}}>
+          <div>
+            <label>Giorno</label>
+            <select className="select" value={day} onChange={e=>setDay(e.target.value)}>
+              {days.map(d=><option key={d} value={d}>{d}</option>)}
+            </select>
+          </div>
+          <div className={"badge "+colorBadge(day)}>{day.split("–")[0].trim()}</div>
+        </div>
+      </div>
+      <div className="card h" style={{minWidth:260, flex:2}}>
+        <label>Cerca esercizio / nota</label>
+        <input className="input" placeholder="es. panca, curl, 90s, multipower…" value={search} onChange={e=>setSearch(e.target.value)} />
+      </div>
+      <div className="card h">
+        <div className="tabs">
+          {["lista","progressione","tips"].map(t=>(
+            <div key={t} className={"tab "+(t===tab?"active":"")} onClick={()=>setTab(t)}>{t.charAt(0).toUpperCase()+t.slice(1)}</div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    {tab==="lista" && (
+      <div className="card" style={{marginTop:16}}>
+        <div className="hd">Piano del giorno</div>
+        <div className="bd">
+          <div className="table-head">
+            <div>Esercizio</div><div>Serie</div><div>Reps</div><div>Recupero</div><div>Tempo</div>
+          </div>
+          {list.map((ex,idx)=>(
+            <div key={idx} className="table-row">
+              <input className="input" value={ex.esercizio} onChange={e=>updateExercise(idx,"esercizio",e.target.value)} />
+              <input className="input" value={ex.serie} onChange={e=>updateExercise(idx,"serie",e.target.value)} />
+              <input className="input" value={ex.reps} onChange={e=>updateExercise(idx,"reps",e.target.value)} />
+              <input className="input" value={ex.recupero} onChange={e=>updateExercise(idx,"recupero",e.target.value)} />
+              <input className="input" value={ex.tempo||""} onChange={e=>updateExercise(idx,"tempo",e.target.value)} />
+              <div className="row" style={{justifyContent:"flex-end"}}>
+                <button className="btn danger" onClick={()=>removeExercise(idx)}>Elimina</button>
+              </div>
+              <div className="row" style={{width:"100%", gridColumn:"1 / -1"}}>
+                <div className="note-fixed" style={{flex:1}}>
+                  <strong>Note esercizio:</strong> {ex.fixedNote||"—"}
+                </div>
+                <div className="note-user" style={{flex:1}}>
+                  <label style={{fontSize:12, color:"var(--muted)"}}>Le tue note</label>
+                  <textarea className="textarea" placeholder="Es: Chiuse 8, la prossima volta +2 kg" value={ex.userNote||""} onChange={e=>updateExercise(idx,"userNote",e.target.value)}></textarea>
+                </div>
+              </div>
+            </div>
+          ))}
+          <div className="row" style={{marginTop:12}}>
+            <button className="btn" onClick={addExercise}>➕ Aggiungi esercizio</button>
+          </div>
+        </div>
+      </div>
+    )}
+
+    {tab==="progressione" && <Progress15 plan={plan} day={day} />}
+
+    {tab==="tips" && (
+      <div className="card" style={{marginTop:16}}>
+        <div className="hd">Linee guida generali</div>
+        <div className="bd" style={{color:"var(--muted)"}}>
+          Pump controllato (3–1–1–1), recuperi 60–90s (multi 90–120s). Priorità tecnica: scapole stabili, core attivo, ROM completo.
+        </div>
+      </div>
+    )}
+
+    <div className="footer">© Project Alpha PRO – Hypertrophy System</div>
+  </div>);
+}
+
+function Progress15({plan, day}){
+  const [prog,setProg] = useLocalStorage("papro-progress", {});
+  const list = plan.giorni[day];
+  function setCell(name, week, value){
+    const key = day + "::" + name;
+    const p = {...prog};
+    const arr = p[key] || Array(15).fill("");
+    arr[week] = value;
+    p[key] = arr;
+    setProg(p);
+  }
+  return (
+    <div className="card" style={{marginTop:16}}>
+      <div className="hd">Progressione 15 settimane</div>
+      <div className="bd">
+        {list.map((ex,idx)=>{
+          const key = day + "::" + ex.esercizio;
+          const arr = (prog[key] || Array(15).fill("")).slice(0,15);
+          return (
+            <div key={idx} className="card h" style={{marginBottom:10}}>
+              <div style={{fontWeight:700, marginBottom:8}}>{ex.esercizio} <span className="pill">{ex.serie}×{ex.reps} • rec {ex.recupero}</span></div>
+              <div className="weeks">
+                {arr.map((val,i)=>(
+                  <div key={i} className="wk">
+                    <label>W{i+1}</label>
+                    <input className="input" placeholder="kg x reps" value={val} onChange={e=>setCell(ex.esercizio, i, e.target.value)} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App/>);
+</script>
+</body>
+</html>
